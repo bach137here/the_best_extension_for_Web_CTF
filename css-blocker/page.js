@@ -61,6 +61,16 @@
       originals.delete(element);
       revealed.delete(element);
     }
+    // Measure before revealing parents so fields inside hidden form groups get hints too.
+    const fieldHints = new Map();
+    for (const field of document.querySelectorAll('input,textarea')) {
+      const identifier = field.name || field.id;
+      if (!identifier || field.hasAttribute('placeholder') || !(field.form || field.closest('form')) || !canReveal(field) || protectedUI(field)) continue;
+      const computed = getComputedStyle(field);
+      let wasHidden = field.type === 'hidden' || !field.getClientRects().length || computed.display === 'none' || ['hidden', 'collapse'].includes(computed.visibility) || computed.opacity === '0';
+      for (let parent = field.parentElement; !wasHidden && parent && canReveal(parent); parent = parent.parentElement) wasHidden = getComputedStyle(parent).opacity === '0';
+      if (wasHidden) fieldHints.set(field, identifier);
+    }
     for (const element of document.querySelectorAll('html,body,body *')) {
       if (element === host || protectedUI(element) || element.matches('script,style,link,meta,template,noscript')) continue;
       if (prefs.passwords && element.matches('input[type="password" i]')) attr(element, 'type', 'text');
@@ -71,6 +81,7 @@
       }
       if (canReveal(element) && !hidden.has(element)) {
         revealed.add(element);
+        if (fieldHints.has(element)) attr(element, 'placeholder', fieldHints.get(element));
         attr(element, 'hidden'); attr(element, 'inert');
         if (element.matches('input[type="hidden" i]')) attr(element, 'type', 'text');
         if (element.matches('dialog,details')) attr(element, 'open', '');

@@ -2,7 +2,7 @@
 
 <h1 align="center">CTF Simple</h1>
 <p align="center"><strong>Less wallpaper. More flags.</strong><br>A small Chrome / Edge extension for getting straight to the useful parts of a web challenge.</p>
-<p align="center">Vanilla JavaScript · No build step · VI / EN interface · MIT · v3.4.2</p>
+<p align="center">Vanilla JavaScript · No build step · VI / EN interface · MIT · v3.4.3</p>
 
 Remove the CSS. Spot a suspicious `.view-source`. Unmask an input. Copy a request. Keep solving.
 
@@ -100,7 +100,7 @@ The editor sends UTF-8 text and normalizes pasted line endings to LF. Transfer-e
 | Feature | What changes |
 | --- | --- |
 | Show passwords | Password inputs become readable. |
-| Show hidden form content | On by default. Reveals hidden fields and content inside forms, including fields linked with a `form` attribute. |
+| Show hidden form content | On by default. Reveals hidden fields and content inside forms, including fields linked with a `form` attribute. Revealed inputs/textareas get a placeholder from their `name` or `id` if none exists. |
 | Show other hidden content | Off by default. Enable separately to reveal other hidden page content and dialogs. |
 | Remove form restrictions | On by default. Removes `required`, `pattern`, `readonly`, `disabled`, `min`, `max`, `minlength`, `maxlength`, `step`, and `accept`; disables native form validation. Also handles fields added after page load. |
 | Special inputs → text | Makes number, date, and similar inputs easier to edit. |

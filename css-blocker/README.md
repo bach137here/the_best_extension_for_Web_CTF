@@ -1,4 +1,4 @@
-# CTF Simple 3.4.2
+# CTF Simple 3.4.3
 
 [Read the full guide and demos](../README.md).
 

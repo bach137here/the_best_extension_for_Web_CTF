@@ -4,17 +4,22 @@
   await globalThis.CTFScope?.ready;
   if (globalThis.CTFScope?.disabled) return;
   const t = (key, params) => globalThis.CTFI18N?.t(key, params) ?? key;
-  const defaults = { passwords: true, reveal: true, unlock: true, textInputs: true, copy: true, urlBar: false };
+  const defaults = { passwords: true, reveal: true, revealAll: false, unlock: true, textInputs: true, copy: true, urlBar: false };
   let prefs = { ...defaults }, ready = false, zen = false, timer, host, shadow, zenStyle;
   let urlDirty = false, resolveReady;
   let displayURL = '', lastLocation = '';
   const initialized = new Promise(resolve => { resolveReady = resolve; });
   let originals = new Map();
+  let revealed = new WeakSet();
   let copyHandler;
   const hidden = new Set(), dynamic = new Set();
   const zenToken = 'ctf-' + Math.random().toString(36).slice(2);
   const protectedUI = element => !!globalThis.CTFDOM?.isExtensionUI(element);
-  const attributeFilter = ['type', 'disabled', 'readonly', 'required', 'pattern', 'min', 'max', 'minlength', 'maxlength', 'step', 'accept', 'hidden', 'inert', 'open', 'style', 'class', 'oncopy', 'oncut', 'onpaste', 'oncontextmenu', 'onselectstart', ...(globalThis.CTFDOM?.markerAttributes || [])];
+  const attributeFilter = ['type', 'form', 'for', 'id', 'disabled', 'readonly', 'required', 'pattern', 'min', 'max', 'minlength', 'maxlength', 'step', 'accept', 'hidden', 'inert', 'open', 'style', 'class', 'oncopy', 'oncut', 'onpaste', 'oncontextmenu', 'onselectstart', ...(globalThis.CTFDOM?.markerAttributes || [])];
+  function canReveal(element) {
+    const formContent = element.closest('form') || element.form || (element.localName === 'label' && element.control?.form);
+    return formContent ? prefs.reveal : prefs.revealAll;
+  }
   const observer = new MutationObserver(records => {
     if (zen) for (const record of records) {
       if (!['childList', 'characterData'].includes(record.type)) continue;
@@ -45,14 +50,16 @@
       if (value === null) element.removeAttribute(name); else element.setAttribute(name, value);
     }
     originals = new Map();
+    revealed = new WeakSet();
     if (copyHandler) for (const event of ['copy', 'cut', 'paste', 'contextmenu', 'selectstart']) window.removeEventListener(event, copyHandler, true);
     copyHandler = undefined;
   }
   function helpers() {
-    // An injected root may receive its ownership marker after its children mount.
-    for (const [element, attributes] of originals) if (protectedUI(element)) {
+    // Restore elements that enter extension UI or move outside the selected reveal scope.
+    for (const [element, attributes] of originals) if (protectedUI(element) || (revealed.has(element) && !canReveal(element))) {
       for (const [name, value] of attributes) { if (value === null) element.removeAttribute(name); else element.setAttribute(name, value); }
       originals.delete(element);
+      revealed.delete(element);
     }
     for (const element of document.querySelectorAll('html,body,body *')) {
       if (element === host || protectedUI(element) || element.matches('script,style,link,meta,template,noscript')) continue;
@@ -62,7 +69,8 @@
         if (element.matches('input,textarea,select,button,fieldset,option,optgroup')) for (const name of ['disabled', 'readonly', 'required', 'pattern', 'min', 'max', 'minlength', 'maxlength', 'step', 'accept']) attr(element, name);
         if (element.matches('form')) attr(element, 'novalidate', '');
       }
-      if (prefs.reveal && !hidden.has(element)) {
+      if (canReveal(element) && !hidden.has(element)) {
+        revealed.add(element);
         attr(element, 'hidden'); attr(element, 'inert');
         if (element.matches('input[type="hidden" i]')) attr(element, 'type', 'text');
         if (element.matches('dialog,details')) attr(element, 'open', '');

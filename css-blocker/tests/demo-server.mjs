@@ -5,7 +5,7 @@ const root = new URL('../', import.meta.url);
 const files = new Set(['popup.css', 'popup.js', 'policy.js', 'i18n.js', 'scope.js', 'network.js', 'dom-guard.js', 'page.js', 'content.js', 'hints.js', 'replay.js', 'request.js', 'response.js', 'response.css', 'body-format.js','network-tap.js','response-bridge.js']);
 function mockChrome(language, pageDemo = false) {
   return `(() => {
-    const defaults = { language: ${JSON.stringify(language)}, disabledSites: [], disabledEndpoints: [], prefs: { passwords: true, reveal: true, unlock: true, textInputs: true, copy: true, urlBar: ${pageDemo} } };
+    const defaults = { language: ${JSON.stringify(language)}, disabledSites: [], disabledEndpoints: [], prefs: { passwords: true, reveal: true, revealAll: false, unlock: true, textInputs: true, copy: true, urlBar: ${pageDemo} } };
     const read = () => ({ ...defaults, ...JSON.parse(localStorage.getItem('ctf-demo-settings') || '{}') });
     const listeners = [];
     const emit = (old, next) => { const changes = {}; for (const key of Object.keys(next)) if (JSON.stringify(old[key]) !== JSON.stringify(next[key])) changes[key] = { oldValue: old[key], newValue: next[key] }; for (const fn of listeners) fn(changes, 'local'); };

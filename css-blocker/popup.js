@@ -245,7 +245,7 @@ $('#clear').addEventListener('click', act(async () => { const response = await c
     await pageCall(async () => { await globalThis.CTFScope?.ready; });
     if (!enabled) {
       refreshPageState = true;
-      prefs = { passwords: true, reveal: true, unlock: true, textInputs: true, copy: true, urlBar: false, ...saved.prefs };
+      prefs = { passwords: true, reveal: true, revealAll: false, unlock: true, textInputs: true, copy: true, urlBar: false, ...saved.prefs };
       for (const box of prefBoxes) box.checked = !!prefs[box.dataset.pref]; $('#zen').checked = !!saved[`zen:${url.hostname}`];
       renderScope(); renderHints(); renderRequests(); status('Đã tắt công cụ trên trang này. Các thiết lập được giữ lại.'); return;
     }

@@ -11,7 +11,7 @@ function element(tag = '') {
 }
 const elements = [...html.matchAll(/<(?:button|input|select|p|ul|div|span|textarea)[^>]*>/g)].map(([tag]) => element(tag));
 const find = id => elements.find(entry => entry.id === id);
-const prefs = { passwords: true, reveal: true, unlock: true, textInputs: true, copy: true, urlBar: false };
+const prefs = { passwords: true, reveal: true, revealAll: false, unlock: true, textInputs: true, copy: true, urlBar: false };
 const hints = { names: [{ name: '.view-source', important: true, used: false }, { name: '.container', important: false, used: true }], unreadable: 0 };
 const stored = {};
 let css = false, reloads = 0, copied;
@@ -49,6 +49,10 @@ await find('block').click(); assert.equal(css, true); assert.equal(stored['stron
 await find('restore').click(); assert.equal(stored['strong:ctf.test'], undefined); assert.equal(reloads, 1);
 const password = elements.find(entry => entry.dataset.pref === 'passwords'); password.checked = false;
 await password.change(); assert.equal(stored.prefs.passwords, false); assert.equal(stored.prefs.unlock, true);
+const reveal = elements.find(entry => entry.dataset.pref === 'reveal'), revealAll = elements.find(entry => entry.dataset.pref === 'revealAll');
+assert.equal(reveal.checked, true); assert.equal(revealAll.checked, false);
+revealAll.checked = true; await revealAll.change(); assert.equal(stored.prefs.revealAll, true); assert.equal(stored.prefs.reveal, true);
+revealAll.checked = false; await revealAll.change(); assert.equal(stored.prefs.revealAll, false); assert.equal(stored.prefs.reveal, true);
 find('urlBar').checked = true; await find('urlBar').change(); assert.equal(stored.prefs.urlBar, true);
 find('zen').checked = true; await find('zen').change(); assert.equal(stored['zen:ctf.test'], true);
 const row = find('requests').children[0];
